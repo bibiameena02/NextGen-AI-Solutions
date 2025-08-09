@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Bibiameena's Chatbot</title>
+</head>
+<body>
+    <h1 style="text-align: center;">Chatbot By Bibiameena!</h1>
+    <h2>Welcome to NextGen AI Solutions Chatbot!</h2>
+    <p>Type your message to start chatting....</p>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI Chatbot</title>
+<style>
+  body { font-family: Arial, sans-serif; padding: 20px; background:#f2f2f2; }
+  #chatbox { width: 100%; max-width: 600px; margin: auto; background: #fff; padding: 10px; border-radius: 8px; height: 400px; overflow-y: scroll; }
+  .message { margin: 10px 0; }
+  .user { text-align: right; color: blue; }
+  .bot { text-align: left; color: green; }
+  #inputArea { max-width: 600px; margin: auto; display: flex; margin-top: 10px; }
+  #messageInput { flex: 1; padding: 10px; border-radius: 5px; border: 1px solid #ccc; }
+  #sendBtn { padding: 10px; margin-left: 5px; border: none; background: blue; color: white; border-radius: 5px; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div id="chatbox"></div>
+  <div id="inputArea">
+    <input id="messageInput" placeholder="Type your message..." autocomplete="off" />
+    <button id="sendBtn">Send</button>
+  </div>
+
+  <script>
+    const chatbox = document.getElementById("chatbox");
+    const messageInput = document.getElementById("messageInput");
+    const sendBtn = document.getElementById("sendBtn");
+
+    function appendMessage(text, sender) {
+      const msgDiv = document.createElement("div");
+      msgDiv.classList.add("message", sender);
+      msgDiv.textContent = text;
+      chatbox.appendChild(msgDiv);
+      chatbox.scrollTop = chatbox.scrollHeight;
+    }
+
+    async function sendMessage() {
+      const userMsg = messageInput.value.trim();
+      if (!userMsg) return;
+      appendMessage(userMsg, "user");
+      messageInput.value = "";
+
+      try {
+        const res = await fetch("/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: userMsg }),
+        });
+        const data = await res.json();
+        appendMessage(data.response, "bot");
+      } catch (error) {
+        appendMessage("Error: Could not get response", "bot");
+      }
+    }
+
+    sendBtn.onclick = sendMessage;
+    messageInput.addEventListener("keypress", e => {
+      if (e.key === "Enter") sendMessage();
+    });
+  </script>
+</body>
+</html>
